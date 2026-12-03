@@ -1,4 +1,4 @@
-package com.Team9.HospitalManagementSystem;
+package com.Team9;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

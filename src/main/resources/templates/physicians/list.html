@@ -11,19 +11,17 @@
         <table>
             <thead>
                 <tr>
-                    <th scope="col">Employee ID</th>
                     <th scope="col">Physician Name</th>
                     <th scope="col">Position</th>
                 </tr>
             </thead>
             <tbody>
                 <tr th:each="physician : ${physicians}">
-                    <td th:text="${physician.employeeId}">101</td>
                     <td th:text="${physician.name}">Dr. Asha Patil</td>
                     <td th:text="${physician.position}">Cardiologist</td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(physicians)}" th:remove="all-but-first">
-                    <td colspan="3">No physicians found.</td>
+                    <td colspan="2">No physicians found.</td>
                 </tr>
             </tbody>
         </table>

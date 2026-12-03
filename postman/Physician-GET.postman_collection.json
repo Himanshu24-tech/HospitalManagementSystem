@@ -1,0 +1,39 @@
+{
+  "info": {
+    "name": "CareFlow Physician Directory",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "page",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get physicians by page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/physicians?page={{page}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Five or fewer physicians\", () => pm.expect(result.physicians.length).to.be.at.most(5));",
+              "pm.test(\"Only directory fields\", () => result.physicians.forEach(p => pm.expect(p).to.have.all.keys(\"name\", \"position\")));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
