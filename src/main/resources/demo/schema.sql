@@ -1,0 +1,7 @@
+CREATE TABLE Physician (
+  EmployeeID INTEGER NOT NULL,
+  Name VARCHAR(30) NOT NULL,
+  Position VARCHAR(30) NOT NULL,
+  SSN INTEGER NOT NULL,
+  CONSTRAINT pk_physician PRIMARY KEY(EmployeeID)
+);
