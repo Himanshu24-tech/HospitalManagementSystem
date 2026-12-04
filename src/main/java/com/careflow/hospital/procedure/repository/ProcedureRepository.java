@@ -1,0 +1,24 @@
+package com.careflow.hospital.procedure.repository;
+
+import com.careflow.hospital.procedure.entity.Procedure;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface ProcedureRepository
+        extends JpaRepository<Procedure, Integer> {
+
+    // Display all non-deleted procedures
+    Page<Procedure> findByDeletedFalse(Pageable pageable);
+
+    // Search procedures by name
+    Page<Procedure> findByNameContainingIgnoreCaseAndDeletedFalse(
+            String name, Pageable pageable);
+
+    // View a non-deleted procedure by code
+    Optional<Procedure> findByCodeAndDeletedFalse(Integer code);
+}
