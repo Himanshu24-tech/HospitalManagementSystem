@@ -15,7 +15,7 @@ public class ProcedureController {
 
     private final ProcedureService service;
 
-    // Constructor Injection
+
     public ProcedureController(ProcedureService service) {
         this.service = service;
     }

@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface ProcedureRepository
         extends JpaRepository<Procedure, Integer> {
 
-    // Display all non-deleted procedures
+
     Page<Procedure> findByDeletedFalse(Pageable pageable);
 
     // Search procedures by name
