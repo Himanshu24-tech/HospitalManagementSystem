@@ -1,7 +1,7 @@
-package com.careflow.hospital.procedure.service;
+package com.Team9.procedure.service;
 
-import com.careflow.hospital.procedure.entity.Procedure;
-import com.careflow.hospital.procedure.repository.ProcedureRepository;
+import com.Team9.procedure.entity.Procedure;
+import com.Team9.procedure.repository.ProcedureRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

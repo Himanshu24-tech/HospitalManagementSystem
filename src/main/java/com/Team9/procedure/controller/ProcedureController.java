@@ -1,7 +1,7 @@
-package com.careflow.hospital.procedure.controller;
+package com.Team9.procedure.controller;
 
-import com.careflow.hospital.procedure.entity.Procedure;
-import com.careflow.hospital.procedure.service.ProcedureService;
+import com.Team9.procedure.entity.Procedure;
+import com.Team9.procedure.service.ProcedureService;
 
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;

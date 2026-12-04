@@ -1,6 +1,6 @@
-package com.careflow.hospital.procedure.repository;
+package com.Team9.procedure.repository;
 
-import com.careflow.hospital.procedure.entity.Procedure;
+import com.Team9.procedure.entity.Procedure;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

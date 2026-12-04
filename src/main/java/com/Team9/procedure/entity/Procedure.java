@@ -1,4 +1,4 @@
-package com.careflow.hospital.procedure.entity;
+package com.Team9.procedure.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
