@@ -1,6 +1,7 @@
 package com.Team9.nurse.dto;
 
 import com.Team9.nurse.entity.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.*;
 import org.springframework.data.domain.Page;
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ public class NurseDtos {
 
     // Display Nurse
     public record NurseResponse(
-            Integer employeeId,
+            @JsonIgnore Integer employeeId,
             String name,
             String position,
             boolean registered
