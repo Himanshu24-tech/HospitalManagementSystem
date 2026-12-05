@@ -1,7 +1,10 @@
 package com.Team9.department.controller;
 
+import com.Team9.department.dto.DepartmentRequest;
 import com.Team9.department.dto.DepartmentResponse;
+import com.Team9.department.service.DepartmentManageService;
 import com.Team9.department.service.DepartmentService;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -10,9 +13,11 @@ import java.util.List;
 public class DepartmentController {
 
     private final DepartmentService service;
+    private final DepartmentManageService manageService;
 
-    public DepartmentController(DepartmentService service) {
+    public DepartmentController(DepartmentService service, DepartmentManageService manageService) {
         this.service = service;
+        this.manageService = manageService;
     }
 
     @GetMapping
@@ -20,9 +25,15 @@ public class DepartmentController {
         return service.getAllDepartments();
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public DepartmentResponse create(@RequestBody DepartmentRequest request) {
+        return manageService.create(request);
+    }
+
     @PutMapping("/{id}")
-    public String update(@PathVariable Integer id) {
-        return "Update API - not implemented yet";
+    public DepartmentResponse update(@PathVariable Integer id, @RequestBody DepartmentRequest request) {
+        return manageService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
