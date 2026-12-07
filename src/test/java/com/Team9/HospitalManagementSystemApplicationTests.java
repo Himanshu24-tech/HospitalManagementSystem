@@ -9,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -37,6 +38,30 @@ class HospitalManagementSystemApplicationTests {
                 .andExpect(jsonPath("$[*].code").isEmpty())
                 .andExpect(jsonPath("$[0].name").value(firstName))
                 .andExpect(jsonPath("$[0]." + field).exists());
+    }
+
+    @Test
+    @Transactional
+    void createsAndUpdatesADepartmentInTheMasterList() throws Exception {
+        api.perform(post("/api/departments").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Cardiology","headName":"John Dorian"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Cardiology"))
+                .andExpect(jsonPath("$.headName").value("John Dorian"));
+
+        // The demo starts with department IDs 1 through 3.
+        api.perform(put("/api/departments/4").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Pediatrics","headName":"Elliot Reid"}
+                                """))
+                .andExpect(status().isOk());
+
+        api.perform(get("/api/departments")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$[3].name").value("Pediatrics"))
+                .andExpect(jsonPath("$[3].headName").value("Elliot Reid"));
     }
 
     @Test

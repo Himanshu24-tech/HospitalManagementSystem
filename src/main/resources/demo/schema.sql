@@ -11,7 +11,8 @@ CREATE TABLE Physician (
 CREATE TABLE Department (
   DepartmentID INTEGER PRIMARY KEY,
   Name VARCHAR(50) NOT NULL,
-  Head INTEGER REFERENCES Physician(EmployeeID)
+  Head INTEGER REFERENCES Physician(EmployeeID),
+  is_deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 -- Purva's Procedure master
