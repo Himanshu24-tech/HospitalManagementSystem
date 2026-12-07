@@ -1,44 +1,97 @@
-# HospitalManagementSystem
+# CareFlow Physician Backend
 
-CareFlow team project with one Physician REST endpoint. The directory returns names and positions, five records per page, in employee ID order. The four remaining team modules and the original template directories are included for ongoing development.
+A standalone Spring Boot REST backend for the Physician master table. The frontend can run on another laptop and call this API. The backend can use the existing Aiven MySQL database. A local H2 demo profile is included for testing without Aiven credentials.
 
-## Run locally
+## Physician master table and links
 
-Install a Java 21 JDK. Extract the archive and open HospitalManagementSystem, the folder containing pom.xml, in VS Code. From PowerShell run:
+`Physician` is the master table. It is linked through the supplied schema to:
+
+- `Department` through `Affiliated_With`, and as a department head through `Department.Head`
+- `Procedures` through `Trained_In`
+- `Appointment`
+- `Patient` through `Patient.PCP`
+- `Patient`, `Medication`, and `Appointment` through `Prescribes`
+- `Patient`, `Procedures`, `Stay`, and `Nurse` through `Undergoes`
+
+The physician detail API returns related names, department roles, appointment dates, certification dates, prescription summaries, and procedure summaries. It does not return Physician SSNs, Patient SSNs, patient addresses, or phone numbers.
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/physicians?page=1&search=` | Paginated list and optional case-insensitive search across name and position. Each page has five records. |
+| GET | `/api/physicians/{employeeId}` | Physician details and related table summaries. |
+| POST | `/api/physicians` | Add a Physician row. |
+| PUT | `/api/physicians/{employeeId}` | Update name, position, and SSN for a row. |
+
+The API returns `employeeId` so the frontend can call the correct detail and update URL. The UI can keep it hidden from the table.
+
+### POST body
+
+```json
+{
+  "employeeId": 10,
+  "name": "Himanshu Pardhi",
+  "position": "Physician",
+  "ssn": 101010101
+}
+```
+
+The supplied SQL does not auto-generate `EmployeeID`, and both `EmployeeID` and `SSN` are required. Use an unused EmployeeID when creating a row. SSN in this example is dummy test data.
+
+### PUT body
+
+```json
+{
+  "name": "Himanshu P.",
+  "position": "Senior Physician",
+  "ssn": 101010101
+}
+```
+
+Duplicate EmployeeID returns HTTP 409. Invalid request fields return HTTP 400. Unknown physician IDs return HTTP 404.
+
+## Run locally with demo data
+
+Install Java 21 and open the folder containing `pom.xml` in VS Code.
+
+Windows PowerShell:
 
 ```powershell
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
 
-On Linux or macOS use `./mvnw`. The first run needs Maven Central for Maven and the project dependencies. The default demo uses an in-memory H2 database with the nine Physician entries from the supplied SQL example. It resets on restart.
+macOS or Linux:
 
-## Test in Postman
-
-Import `postman/Physician-GET.postman_collection.json`. Open **Get physicians by page** and select Send. Alternatively, choose GET and enter this address directly:
-
-```text
-http://localhost:8080/api/physicians?page=1
+```bash
+./mvnw test
+./mvnw spring-boot:run
 ```
 
-In Params, change page to 2 and select Send again. No body is needed. On the demo, the first page has five rows (John Dorian through Bob Kelso) and the second has four (Todd Quinlan through Molly Clock). Each row contains name and position. The response includes page, pageSize, totalRecords, totalPages, hasPrevious and hasNext. Omitting page uses page 1. Values below 1 and non-integers return 400. A positive page beyond the last returns 200 with an empty list. POST, PUT and DELETE at the same path return 405.
+The demo uses H2 and loads sample records from the supplied SQL data. The demo database is in memory and resets when the application restarts.
 
-## Existing remote MySQL database
+Import `postman/CareFlow-Physician-Backend.postman_collection.json` into Postman. The collection includes page 1, page 2, search, details, POST, and PUT examples.
 
-Stop the local demo. Set the following environment variables in the same PowerShell window. Substitute your actual host and port and use the connection settings required by your database provider.
+## Run against the Aiven MySQL database
+
+Set these variables on the backend laptop. Use the connection URL, host, port, database name, username, and password provided by Aiven. Keep the password on the backend laptop as an environment variable and do not commit it to Git.
+
+Windows PowerShell:
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE = "mysql"
-$env:CAREFLOW_DB_URL = "jdbc:mysql://YOUR_HOST:3306/hms"
-$env:CAREFLOW_DB_USER = Read-Host "MySQL user"
-$env:CAREFLOW_DB_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Password" -AsSecureString)).Password
+$env:CAREFLOW_DB_URL = "jdbc:mysql://YOUR_AIVEN_HOST:YOUR_PORT/YOUR_DATABASE?sslMode=REQUIRED"
+$env:CAREFLOW_DB_USER = "YOUR_AIVEN_USER"
+$env:CAREFLOW_DB_PASSWORD = "YOUR_AIVEN_PASSWORD"
+$env:CAREFLOW_CORS_ALLOWED_ORIGIN = "http://FRONTEND_LAPTOP_IP:FRONTEND_PORT"
 .\mvnw.cmd spring-boot:run
 ```
 
-The MySQL profile reads the existing Physician table. Its queries use EmployeeID, Name and Position. Schema generation and SQL initialization are disabled for MySQL. A database account with SELECT access to Physician is sufficient for these queries. Switch back with `$env:SPRING_PROFILES_ACTIVE = "demo"` and restart.
+The MySQL profile does not create or change tables. The Aiven database must already contain the supplied schema. The database user needs SELECT, INSERT, and UPDATE permissions for the Physician table and SELECT permissions for the linked tables. In Aiven, allow the backend laptop's public IP address to connect to the database service.
 
-## Explain the code
+The backend listens on port 8080 on the network interfaces. The frontend machine should call `http://BACKEND_LAPTOP_IP:8080/api/physicians`. Allow inbound port 8080 through the backend laptop firewall for the frontend laptop. CORS uses `CAREFLOW_CORS_ALLOWED_ORIGIN`, which must match the frontend's exact scheme, IP or hostname, and port.
 
-PhysicianController receives the GET request and checks the page number. PhysicianService calculates how many records to skip. PhysicianRepository uses Spring JdbcTemplate to count physicians and read an ordered page using LIMIT and OFFSET. PhysicianPage and PhysicianSummary define the JSON response. For example, page 2 skips the first five records.
+## Main code flow
 
-The Java packages live under src/main/java/com/Team9. The entry point is HospitalManagementSystemApplication in the parent package so Spring can scan each feature. This build uses Java 21 and Spring Boot 3.5.14, matching the earlier Physician backend.
+`PhysicianController` receives API requests. `PhysicianService` applies the five-record paging rule, search, and create/update operations. `PhysicianRepository` runs SQL queries with JdbcTemplate. A detail request first finds the Physician row, then loads its related table summaries.

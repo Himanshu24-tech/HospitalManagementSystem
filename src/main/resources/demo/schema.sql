@@ -1,7 +1,84 @@
 CREATE TABLE Physician (
-  EmployeeID INTEGER NOT NULL,
+  EmployeeID INTEGER NOT NULL PRIMARY KEY,
   Name VARCHAR(30) NOT NULL,
   Position VARCHAR(30) NOT NULL,
-  SSN INTEGER NOT NULL,
-  CONSTRAINT pk_physician PRIMARY KEY(EmployeeID)
+  SSN INTEGER NOT NULL
+);
+CREATE TABLE Department (
+  DepartmentID INTEGER NOT NULL PRIMARY KEY,
+  Name VARCHAR(30) NOT NULL,
+  Head INTEGER NOT NULL
+);
+CREATE TABLE Affiliated_With (
+  Physician INTEGER NOT NULL,
+  Department INTEGER NOT NULL,
+  PrimaryAffiliation BIT NOT NULL,
+  PRIMARY KEY (Physician, Department)
+);
+CREATE TABLE Procedures (
+  Code INTEGER NOT NULL PRIMARY KEY,
+  Name VARCHAR(30) NOT NULL,
+  Cost REAL NOT NULL
+);
+CREATE TABLE Trained_In (
+  Physician INTEGER NOT NULL,
+  Treatment INTEGER NOT NULL,
+  CertificationDate DATETIME NOT NULL,
+  CertificationExpires DATETIME NOT NULL,
+  PRIMARY KEY (Physician, Treatment)
+);
+CREATE TABLE Patient (
+  SSN INTEGER NOT NULL PRIMARY KEY,
+  Name VARCHAR(30) NOT NULL,
+  Address VARCHAR(30) NOT NULL,
+  Phone VARCHAR(30) NOT NULL,
+  InsuranceID INTEGER NOT NULL,
+  PCP INTEGER NOT NULL
+);
+CREATE TABLE Nurse (
+  EmployeeID INTEGER NOT NULL PRIMARY KEY,
+  Name VARCHAR(30) NOT NULL,
+  Position VARCHAR(30) NOT NULL,
+  Registered BIT NOT NULL,
+  SSN INTEGER NOT NULL
+);
+CREATE TABLE Appointment (
+  AppointmentID INTEGER NOT NULL PRIMARY KEY,
+  Patient INTEGER NOT NULL,
+  PrepNurse INTEGER,
+  Physician INTEGER NOT NULL,
+  Starto DATETIME NOT NULL,
+  Endo DATETIME NOT NULL,
+  ExaminationRoom TEXT NOT NULL
+);
+CREATE TABLE Medication (
+  Code INTEGER NOT NULL PRIMARY KEY,
+  Name VARCHAR(30) NOT NULL,
+  Brand VARCHAR(30) NOT NULL,
+  Description VARCHAR(30) NOT NULL
+);
+CREATE TABLE Prescribes (
+  Physician INTEGER NOT NULL,
+  Patient INTEGER NOT NULL,
+  Medication INTEGER NOT NULL,
+  `Date` DATETIME NOT NULL,
+  `Appointment` INTEGER,
+  Dose VARCHAR(30) NOT NULL,
+  PRIMARY KEY (Physician, Patient, Medication, `Date`)
+);
+CREATE TABLE Stay (
+  StayID INTEGER NOT NULL PRIMARY KEY,
+  Patient INTEGER NOT NULL,
+  Room INTEGER NOT NULL,
+  StayStart DATETIME NOT NULL,
+  StayEnd DATETIME NOT NULL
+);
+CREATE TABLE Undergoes (
+  Patient INTEGER NOT NULL,
+  Procedures INTEGER NOT NULL,
+  Stay INTEGER NOT NULL,
+  DateUndergoes DATETIME NOT NULL,
+  Physician INTEGER NOT NULL,
+  AssistingNurse INTEGER,
+  PRIMARY KEY (Patient, Procedures, Stay, DateUndergoes)
 );
