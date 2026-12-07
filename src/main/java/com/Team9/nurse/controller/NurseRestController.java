@@ -4,7 +4,7 @@ import com.Team9.nurse.service.NurseService;
 import com.Team9.nurse.dto.NurseDtos.*;
 
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,12 +17,12 @@ public class NurseRestController {
         this.service = service;
     }
 
-    // Get Records, Search and Pagination
+    // Get, Search and Pagination
     @GetMapping
-    public PageResponse list(
+    public Page<NurseResponse> list(
             @RequestParam(defaultValue = "") String keyword,
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "5") int size) {
+            @RequestParam(defaultValue = "2") int size) {
 
         return service.list(keyword, page, size);
     }
@@ -30,20 +30,16 @@ public class NurseRestController {
     // Get Particular Nurse
     @GetMapping("/{id}")
     public NurseResponse get(@PathVariable Integer id) {
-
         return service.get(id);
     }
 
-    // Add Nurse
+    // Add
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public NurseResponse add(
-            @Valid @RequestBody CreateRequest data) {
-
+    public NurseResponse add(@Valid @RequestBody CreateRequest data) {
         return service.add(data);
     }
 
-    // Update Nurse
+    // Update
     @PutMapping("/{id}")
     public NurseResponse update(
             @PathVariable Integer id,
@@ -52,34 +48,15 @@ public class NurseRestController {
         return service.update(id, data);
     }
 
-    // View Associated Records
+    // View
     @GetMapping("/{id}/associations")
     public Associations view(@PathVariable Integer id) {
-
         return service.associations(id);
     }
 
     // Soft Delete
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Integer id) {
-
         service.softDelete(id);
-    }
-
-    // Get Deleted Records
-    @GetMapping("/deleted")
-    public PageResponse deleted(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "5") int size) {
-
-        return service.deleted(page, size);
-    }
-
-    // Restore Nurse
-    @PatchMapping("/{id}/restore")
-    public NurseResponse restore(@PathVariable Integer id) {
-
-        return service.restore(id);
     }
 }
