@@ -1,17 +1,41 @@
-# HospitalManagementSystem
+# CareFlow Hospital Management System
 
-CareFlow team project with one Physician REST endpoint. The directory returns names and positions, five records per page, in employee ID order. The four remaining team modules and the original template directories are included for ongoing development.
+CareFlow is a Spring Boot backend that exposes hospital data through REST APIs.
+It uses Java 21, Spring Boot 3.5.14, Spring Data JPA and JDBC.
 
-## Run locally
+## Run the backend
 
-Install a Java 21 JDK. Extract the archive and open HospitalManagementSystem, the folder containing pom.xml, in VS Code. From PowerShell run:
+Open the folder containing this README and `pom.xml` with JDK 21 selected. On macOS or Linux run:
+
+```sh
+sh mvnw test
+sh mvnw spring-boot:run -Dspring-boot.run.arguments="--server.address=127.0.0.1 --server.port=8082"
+```
+
+On Windows PowerShell run:
 
 ```powershell
 .\mvnw.cmd test
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run '-Dspring-boot.run.arguments=--server.address=127.0.0.1 --server.port=8082'
 ```
 
-On Linux or macOS use `./mvnw`. The first run needs Maven Central for Maven and the project dependencies. The default demo uses an in-memory H2 database with the nine Physician entries from the supplied SQL example. It resets on restart.
+Maven needs internet access for the first dependency download. The default demo
+profile uses an in-memory H2 database with sample records. The data resets when
+the application restarts.
+
+## REST APIs
+
+| Resource | Endpoint |
+| --- | --- |
+| Departments | `GET /api/departments` |
+| Physicians master records | `GET /api/physicians/master` |
+| Physicians, paginated | `GET /api/physicians?page=1` |
+| Procedures | `GET /api/procedures` |
+| Nurses master records | `GET /api/nurses/master` |
+| Patients master records | `GET /api/patients/master` |
+
+The department and nurse APIs also provide additional operations; use Postman
+or an HTTP client to call the endpoints directly.
 
 ## Test in Postman
 
@@ -35,7 +59,7 @@ $env:CAREFLOW_DB_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "
 .\mvnw.cmd spring-boot:run
 ```
 
-The MySQL profile reads the existing Physician table. Its queries use EmployeeID, Name and Position. Schema generation and SQL initialization are disabled for MySQL. A database account with SELECT access to Physician is sufficient for these queries. Switch back with `$env:SPRING_PROFILES_ACTIVE = "demo"` and restart.
+The backend reads Department, Physician, Procedures, Nurse and Patient. The MySQL profile skips demo initialization. Use a database with the corresponding tables and columns. Switch back with `$env:SPRING_PROFILES_ACTIVE = "demo"` and restart.
 
 ## Explain the code
 

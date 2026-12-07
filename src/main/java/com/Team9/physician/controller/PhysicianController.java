@@ -1,6 +1,8 @@
 package com.Team9.physician.controller;
 
 import com.Team9.physician.dto.PhysicianPage;
+import com.Team9.physician.dto.PhysicianSummary;
+import java.util.List;
 import com.Team9.physician.service.PhysicianService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,12 @@ public class PhysicianController {
 
     public PhysicianController(PhysicianService physicians) {
         this.physicians = physicians;
+    }
+
+    // Himanshu's workspace displays all physician records in one JSON response.
+    @GetMapping("/api/physicians/master")
+    public List<PhysicianSummary> masterTable() {
+        return physicians.listAll();
     }
 
     @GetMapping("/api/physicians")

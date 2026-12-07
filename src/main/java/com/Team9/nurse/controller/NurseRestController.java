@@ -3,6 +3,7 @@ package com.Team9.nurse.controller;
 import com.Team9.nurse.service.NurseService;
 import com.Team9.nurse.dto.NurseDtos.*;
 
+import java.util.List;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +16,12 @@ public class NurseRestController {
 
     public NurseRestController(NurseService service) {
         this.service = service;
+    }
+
+    // Harshada's workspace displays the active Nurse master records.
+    @GetMapping("/master")
+    public List<NurseSummary> masterTable() {
+        return service.listAll();
     }
 
     // Get Records, Search and Pagination

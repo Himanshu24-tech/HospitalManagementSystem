@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -45,6 +46,11 @@ public class NurseService {
 
         return PageRequest.of(page - 1, size,
                 Sort.by("employeeId"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<NurseSummary> listAll() {
+        return repo.findByActiveTrueOrderByEmployeeIdAsc();
     }
 
     // Get Records and Search

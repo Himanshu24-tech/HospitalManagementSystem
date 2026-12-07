@@ -1,6 +1,9 @@
 package com.Team9;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.http.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +18,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class HospitalManagementSystemApplicationTests {
     private static final String URL = "/api/physicians";
     @Autowired MockMvc api;
+
+    @ParameterizedTest
+    @CsvSource({
+            "/api/departments, 3, General Medicine, headName",
+            "/api/physicians/master, 9, John Dorian, position",
+            "/api/procedures, 3, Ultrasound, cost",
+            "/api/nurses/master, 3, Carla Espinosa, registered",
+            "/api/patients/master, 3, Alex Morgan, address"
+    })
+    void workspaceReturnsItsMasterRows(String path, int count, String firstName, String field) throws Exception {
+        api.perform(get(path)).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(count))
+                .andExpect(jsonPath("$[*].id").isEmpty())
+                .andExpect(jsonPath("$[*].employeeId").isEmpty())
+                .andExpect(jsonPath("$[*].code").isEmpty())
+                .andExpect(jsonPath("$[0].name").value(firstName))
+                .andExpect(jsonPath("$[0]." + field).exists());
+    }
 
     @Test
     void readsFiveThenFourFromTheSameEndpoint() throws Exception {

@@ -15,6 +15,7 @@ public class DepartmentController {
         this.service = service;
     }
 
+    // Kalyan's workspace displays the Department master.
     @GetMapping
     public List<DepartmentResponse> getAll() {
         return service.getAllDepartments();
