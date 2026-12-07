@@ -12,6 +12,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Service
 public class ProcedureService {
 
@@ -20,6 +22,10 @@ public class ProcedureService {
     // Constructor Injection
     public ProcedureService(ProcedureRepository repository) {
         this.repository = repository;
+    }
+
+    public List<Procedure> listAll() {
+        return repository.findByDeletedFalseOrderByCodeAsc();
     }
 
     // 1. Display and search procedures with pagination
