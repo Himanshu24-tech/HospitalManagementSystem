@@ -24,6 +24,9 @@ public class NurseDtos {
             @NotNull Boolean registered
     ) {}
 
+    // Harshada's workspace fields.
+    public record NurseSummary(String name, String position, boolean registered) {}
+
     // Display Nurse
     public record NurseResponse(
             Integer employeeId,

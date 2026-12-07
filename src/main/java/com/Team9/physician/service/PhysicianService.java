@@ -1,6 +1,8 @@
 package com.Team9.physician.service;
 
 import com.Team9.physician.dto.PhysicianPage;
+import com.Team9.physician.dto.PhysicianSummary;
+import java.util.List;
 import com.Team9.physician.repository.PhysicianRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +14,11 @@ public class PhysicianService {
 
     public PhysicianService(PhysicianRepository physicians) {
         this.physicians = physicians;
+    }
+
+    @Transactional(readOnly = true)
+    public List<PhysicianSummary> listAll() {
+        return physicians.listAll();
     }
 
     @Transactional(readOnly = true)
