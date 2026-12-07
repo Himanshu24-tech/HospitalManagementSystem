@@ -4,7 +4,7 @@ import com.Team9.nurse.service.NurseService;
 import com.Team9.nurse.dto.NurseDtos.*;
 
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
+import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,12 +19,12 @@ public class NurseRestController {
 
     // Get, Search and Pagination
     @GetMapping
-    public Page<NurseResponse> list(
+    public List<NurseResponse> list(
             @RequestParam(defaultValue = "") String keyword,
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "2") int size) {
+            @RequestParam(defaultValue = "10") int size) {
 
-        return service.list(keyword, page, size);
+        return service.list(keyword, page, size).getContent();
     }
 
     // Get Particular Nurse
@@ -33,13 +33,13 @@ public class NurseRestController {
         return service.get(id);
     }
 
-    // Add
+    // Add Nurse
     @PostMapping
     public NurseResponse add(@Valid @RequestBody CreateRequest data) {
         return service.add(data);
     }
 
-    // Update
+    // Update Nurse
     @PutMapping("/{id}")
     public NurseResponse update(
             @PathVariable Integer id,
@@ -48,15 +48,13 @@ public class NurseRestController {
         return service.update(id, data);
     }
 
-    // View
+    // View Associated Appointment Records
     @GetMapping("/{id}/associations")
     public Associations view(@PathVariable Integer id) {
         return service.associations(id);
     }
 
-    // Soft Delete
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id) {
-        service.softDelete(id);
-    }
+
+
+
 }

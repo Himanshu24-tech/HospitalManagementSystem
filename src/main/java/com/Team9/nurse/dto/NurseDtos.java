@@ -7,6 +7,7 @@ import java.util.List;
 
 public class NurseDtos {
 
+    // Add Nurse
     public record CreateRequest(
             @NotBlank @Size(max = 30) String name,
             @NotBlank @Size(max = 30) String position,
@@ -15,12 +16,14 @@ public class NurseDtos {
             @Max(999999999) Integer ssn
     ) {}
 
+    // Update Nurse
     public record UpdateRequest(
             @NotBlank @Size(max = 30) String name,
             @NotBlank @Size(max = 30) String position,
             @NotNull Boolean registered
     ) {}
 
+    // Nurse Response
     public record NurseResponse(
             Integer employeeId,
             String name,
@@ -37,14 +40,30 @@ public class NurseDtos {
         }
     }
 
+    // Appointment
     public record AppointmentResponse(
             LocalDateTime starto,
             LocalDateTime endo,
             String examinationRoom
     ) {}
 
+    // On Call
+    public record OnCallResponse(
+            Integer blockFloor,
+            Integer blockCode,
+            LocalDateTime onCallStart,
+            LocalDateTime onCallEnd
+    ) {}
+
+    // Undergoes
+    public record UndergoesResponse(
+            LocalDateTime dateUndergoes
+    ) {}
+
+    // Associated Tables
     public record Associations(
-            NurseResponse nurse,
-            List<AppointmentResponse> appointments
+            List<AppointmentResponse> appointments,
+            List<OnCallResponse> onCall,
+            List<UndergoesResponse> undergoes
     ) {}
 }
