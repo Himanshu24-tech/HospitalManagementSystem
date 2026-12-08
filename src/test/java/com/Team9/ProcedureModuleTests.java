@@ -72,10 +72,14 @@ class ProcedureModuleTests {
     void createsAndUpdatesAProcedure() throws Exception {
         api.perform(post("/api/procedures").contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"code":8,"name":"ECG","cost":450}
+                                {"code":8,"name":"ECG","cost":450,"active":false,"deleted":true}
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.active").value(true));
+                .andExpect(jsonPath("$.code").value(8))
+                .andExpect(jsonPath("$.active").value(true))
+                .andExpect(jsonPath("$.deleted").value(false))
+                .andExpect(jsonPath("$.id").doesNotExist())
+                .andExpect(jsonPath("$.new").doesNotExist());
         api.perform(get("/api/procedures/8/physicians"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
         api.perform(put("/api/procedures/8").contentType(MediaType.APPLICATION_JSON)

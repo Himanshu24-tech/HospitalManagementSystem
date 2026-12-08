@@ -85,11 +85,11 @@ public class ProcedureService {
     public Procedure addProcedure(Procedure procedure) {
 
         try {
-            repository.insert(procedure.getCode(), procedure.getName(), procedure.getCost());
+            Procedure created = new Procedure(procedure.getCode(), procedure.getName(), procedure.getCost());
+            return repository.saveAndFlush(created);
         } catch (DataIntegrityViolationException conflict) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Procedure code already exists", conflict);
         }
-        return getProcedureByCode(procedure.getCode());
     }
 
     // 4. Update existing procedure
