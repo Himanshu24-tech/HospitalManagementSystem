@@ -1,0 +1,598 @@
+{
+  "info": {
+    "name": "CareFlow – Procedure API",
+    "description": "Run all requests in order against the local H2 demo. The add request creates an MRI Scan with a fresh code. Subsequent writes use the new code and soft-delete that test record at the end. Several requests intentionally expect errors to verify validation and duplicate handling.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Master list has names and costs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/procedures/master",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Master list has names and costs\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.length > 0 && result.every(row => row.name && typeof row.cost === \"number\" && !(\"code\" in row))).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "First page has five rows",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/procedures?page=0",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"First page has five rows\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.number === 0 && result.content.length === 5).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Second page contains more records",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/procedures?page=1",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Second page contains more records\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.number === 1 && result.content.length > 0 && result.content.length <= 5).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search by partial name",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/procedures?keyword=RHINO&page=0",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Search by partial name\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.content.length > 0 && result.content.every(row => row.name.toLowerCase().includes(\"rhino\"))).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read procedure 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/procedures/1",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Read procedure 1\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.code === 1 && !!result.name).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "View Trained_In records",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/procedures/1/physicians",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"View Trained_In records\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.length > 0 && result.every(row => !!(row.physicianName && row.certificationDate && row.certificationExpires))).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "View Undergoes records",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/procedures/1/undergoes",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"View Undergoes records\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.length > 0 && result.every(row => !!(row.patientName && row.physicianName && row.dateUndergoes))).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add MRI Scan with a new code",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/procedures",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": {{careFlowTestCode}},\n  \"name\": \"MRI Scan\",\n  \"cost\": 5000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"createdProcedure\");",
+              "const code = Math.floor(Math.random() * 900000000) + 100000000;",
+              "pm.variables.set(\"careFlowTestCode\", String(code));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Add MRI Scan with a new code\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.code === Number(pm.variables.get(\"careFlowTestCode\")) && result.cost === 5000 && result.active === true).to.equal(true);",
+              "});",
+              "if (pm.response.code === 201 && pm.response.json().code === Number(pm.variables.get(\"careFlowTestCode\"))) {",
+              "    pm.collectionVariables.set(\"createdProcedure\", String(pm.response.json().code));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject duplicate code",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/procedures",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": {{careFlowTestCode}},\n  \"name\": \"MRI Scan\",\n  \"cost\": 5000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const created = pm.collectionVariables.get(\"createdProcedure\");",
+              "if (!created) {",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.variables.set(\"careFlowTestCode\", created);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject negative cost",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/procedures/{{careFlowTestCode}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": {{careFlowTestCode}},\n  \"name\": \"MRI Scan\",\n  \"cost\": -1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const created = pm.collectionVariables.get(\"createdProcedure\");",
+              "if (!created) {",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.variables.set(\"careFlowTestCode\", created);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject mismatched code",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/procedures/{{careFlowTestCode}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": 1,\n  \"name\": \"MRI Scan\",\n  \"cost\": 5000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const created = pm.collectionVariables.get(\"createdProcedure\");",
+              "if (!created) {",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.variables.set(\"careFlowTestCode\", created);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update the name and cost",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/procedures/{{careFlowTestCode}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": {{careFlowTestCode}},\n  \"name\": \"MRI Scan Updated\",\n  \"cost\": 6500\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const created = pm.collectionVariables.get(\"createdProcedure\");",
+              "if (!created) {",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.variables.set(\"careFlowTestCode\", created);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Update the name and cost\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.name === \"MRI Scan Updated\" && result.cost === 6500).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify saved changes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/procedures/{{careFlowTestCode}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const created = pm.collectionVariables.get(\"createdProcedure\");",
+              "if (!created) {",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.variables.set(\"careFlowTestCode\", created);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Verify saved changes\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.cost === 6500 && result.name === \"MRI Scan Updated\").to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deactivate the test procedure",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/procedures/{{careFlowTestCode}}/status?active=false",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const created = pm.collectionVariables.get(\"createdProcedure\");",
+              "if (!created) {",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.variables.set(\"careFlowTestCode\", created);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Deactivate the test procedure\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.active === false && result.deleted === false).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reactivate the test procedure",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/procedures/{{careFlowTestCode}}/status?active=true",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const created = pm.collectionVariables.get(\"createdProcedure\");",
+              "if (!created) {",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.variables.set(\"careFlowTestCode\", created);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Reactivate the test procedure\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.active === true).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Soft-delete the test procedure",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/procedures/{{careFlowTestCode}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const created = pm.collectionVariables.get(\"createdProcedure\");",
+              "if (!created) {",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.variables.set(\"careFlowTestCode\", created);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm deleted record returns 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/procedures/{{careFlowTestCode}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const created = pm.collectionVariables.get(\"createdProcedure\");",
+              "if (!created) {",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.variables.set(\"careFlowTestCode\", created);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "if (pm.response.code === 404) pm.collectionVariables.unset(\"createdProcedure\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

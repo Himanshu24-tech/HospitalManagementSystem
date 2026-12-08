@@ -2,12 +2,24 @@ package com.Team9;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {
+		"com.Team9",
+		"com.careflow.hospital"
+})
+@EntityScan(basePackages = {
+		"com.Team9",
+		"com.careflow.hospital"
+})
+@EnableJpaRepositories(basePackages = {
+		"com.Team9",
+		"com.careflow.hospital"
+})
 public class HospitalManagementSystemApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(HospitalManagementSystemApplication.class, args);
 	}
-
 }
