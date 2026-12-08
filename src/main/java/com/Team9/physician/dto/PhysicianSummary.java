@@ -1,3 +1,4 @@
 package com.Team9.physician.dto;
 
-public record PhysicianSummary(String name, String position) {}
+public record PhysicianSummary(int employeeId, String name, String position) {
+}
