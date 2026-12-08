@@ -1,12 +1,14 @@
 package com.Team9.procedure.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import org.hibernate.annotations.ColumnDefault;
+import org.springframework.data.domain.Persistable;
 
 @Entity
 @Table(name = "Procedures")
-public class Procedure {
+public class Procedure implements Persistable<Integer> {
 
     @Id
     @NotNull
@@ -33,6 +35,9 @@ public class Procedure {
     @Column(name = "Active", nullable = false)
     private Boolean active = true;
 
+    @Transient
+    private boolean newRecord = true;
+
     // Default constructor
     public Procedure() {
     }
@@ -47,6 +52,25 @@ public class Procedure {
     }
 
     // Getters and Setters
+
+    // Purva: assigned codes use persist for new records, so duplicate codes fail on insert.
+    @Override
+    @JsonIgnore
+    public Integer getId() {
+        return code;
+    }
+
+    @Override
+    @JsonIgnore
+    public boolean isNew() {
+        return newRecord;
+    }
+
+    @PostLoad
+    @PostPersist
+    private void markExisting() {
+        newRecord = false;
+    }
 
     public Integer getCode() {
         return code;
