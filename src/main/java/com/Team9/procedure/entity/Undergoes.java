@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.io.Serializable;
 import java.util.Objects;
 
-// Shared by Purva's procedure history and Harshada's nurse associations.
+// Purva's read-only mapping for the selected procedure's patient history.
 @Entity
 @Immutable
 @Table(name = "Undergoes")

@@ -26,6 +26,9 @@ public class Nurse implements Persistable<Integer> {
     @Column(name = "Active", nullable = false)
     private boolean active = true;
 
+    @Column(name = "is_deleted", nullable = false)
+    private boolean deleted = false;
+
     @Transient
     private boolean newRecord = true;
 
@@ -90,4 +93,5 @@ public class Nurse implements Persistable<Integer> {
     public void setActive(boolean active) {
         this.active = active;
     }
+
 }

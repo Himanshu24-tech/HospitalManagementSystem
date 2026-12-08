@@ -1,65 +1,83 @@
--- Himanshu's Physician master
 CREATE TABLE Physician (
-  EmployeeID INTEGER NOT NULL,
+  EmployeeID INTEGER NOT NULL PRIMARY KEY,
   Name VARCHAR(30) NOT NULL,
   Position VARCHAR(30) NOT NULL,
-  SSN INTEGER NOT NULL,
-  CONSTRAINT pk_physician PRIMARY KEY(EmployeeID)
+  SSN INTEGER NOT NULL
 );
-
--- Kalyan's Department master references Himanshu's Physician master.
 CREATE TABLE Department (
-  DepartmentID INTEGER PRIMARY KEY,
-  Name VARCHAR(50) NOT NULL,
-  Head INTEGER REFERENCES Physician(EmployeeID),
+  DepartmentID INTEGER NOT NULL PRIMARY KEY,
+  Name VARCHAR(30) NOT NULL,
+  Head INTEGER NOT NULL,
   is_deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
-
--- Purva's Procedure master
-CREATE TABLE Procedures (
-  Code INTEGER PRIMARY KEY NOT NULL,
-  Name VARCHAR(30) NOT NULL,
-  Cost REAL NOT NULL
+CREATE TABLE Affiliated_With (
+  Physician INTEGER NOT NULL,
+  Department INTEGER NOT NULL,
+  PrimaryAffiliation BIT NOT NULL,
+  PRIMARY KEY (Physician, Department)
 );
-
--- Purva's physician training records
+CREATE TABLE Procedures (
+  Code INTEGER NOT NULL PRIMARY KEY,
+  Name VARCHAR(30) NOT NULL,
+  Cost REAL NOT NULL,
+  Active BOOLEAN NOT NULL DEFAULT TRUE,
+  is_deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
 CREATE TABLE Trained_In (
   Physician INTEGER NOT NULL,
   Treatment INTEGER NOT NULL,
   CertificationDate DATETIME NOT NULL,
   CertificationExpires DATETIME NOT NULL,
-  CONSTRAINT fk_Trained_In_Physician_EmployeeID FOREIGN KEY(Physician) REFERENCES Physician(EmployeeID),
-  CONSTRAINT fk_Trained_In_Procedures_Code FOREIGN KEY(Treatment) REFERENCES Procedures(Code),
-  PRIMARY KEY(Physician, Treatment)
+  PRIMARY KEY (Physician, Treatment)
 );
-
--- Harshada's Nurse master
+CREATE TABLE Patient (
+  SSN INTEGER NOT NULL PRIMARY KEY,
+  Name VARCHAR(30) NOT NULL,
+  Address VARCHAR(30) NOT NULL,
+  Phone VARCHAR(30) NOT NULL,
+  InsuranceID INTEGER NOT NULL,
+  PCP INTEGER NOT NULL
+);
 CREATE TABLE Nurse (
-  EmployeeID INTEGER PRIMARY KEY,
+  EmployeeID INTEGER NOT NULL PRIMARY KEY,
   Name VARCHAR(30) NOT NULL,
   Position VARCHAR(30) NOT NULL,
-  Registered BOOLEAN NOT NULL,
+  Registered BIT NOT NULL,
   SSN INTEGER NOT NULL,
-  Active BOOLEAN NOT NULL DEFAULT TRUE
+  Active BOOLEAN NOT NULL DEFAULT TRUE,
+  is_deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
-
--- Harish's Patient master
-CREATE TABLE Patient (
-  SSN INTEGER PRIMARY KEY,
-  Name VARCHAR(50) NOT NULL,
-  Address VARCHAR(100) NOT NULL
+CREATE TABLE Appointment (
+  AppointmentID INTEGER NOT NULL PRIMARY KEY,
+  Patient INTEGER NOT NULL,
+  PrepNurse INTEGER,
+  Physician INTEGER NOT NULL,
+  Starto DATETIME NOT NULL,
+  Endo DATETIME NOT NULL,
+  ExaminationRoom TEXT NOT NULL
 );
-
--- Purva's procedure history and hospital stays
+CREATE TABLE Medication (
+  Code INTEGER NOT NULL PRIMARY KEY,
+  Name VARCHAR(30) NOT NULL,
+  Brand VARCHAR(30) NOT NULL,
+  Description VARCHAR(30) NOT NULL
+);
+CREATE TABLE Prescribes (
+  Physician INTEGER NOT NULL,
+  Patient INTEGER NOT NULL,
+  Medication INTEGER NOT NULL,
+  `Date` DATETIME NOT NULL,
+  `Appointment` INTEGER,
+  Dose VARCHAR(30) NOT NULL,
+  PRIMARY KEY (Physician, Patient, Medication, `Date`)
+);
 CREATE TABLE Stay (
-  StayID INTEGER PRIMARY KEY NOT NULL,
+  StayID INTEGER NOT NULL PRIMARY KEY,
   Patient INTEGER NOT NULL,
   Room INTEGER NOT NULL,
   StayStart DATETIME NOT NULL,
-  StayEnd DATETIME NOT NULL,
-  CONSTRAINT fk_Stay_Patient_SSN FOREIGN KEY(Patient) REFERENCES Patient(SSN)
+  StayEnd DATETIME NOT NULL
 );
-
 CREATE TABLE Undergoes (
   Patient INTEGER NOT NULL,
   Procedures INTEGER NOT NULL,
@@ -67,10 +85,16 @@ CREATE TABLE Undergoes (
   DateUndergoes DATETIME NOT NULL,
   Physician INTEGER NOT NULL,
   AssistingNurse INTEGER,
-  PRIMARY KEY(Patient, Procedures, Stay, DateUndergoes),
-  CONSTRAINT fk_Undergoes_Patient_SSN FOREIGN KEY(Patient) REFERENCES Patient(SSN),
-  CONSTRAINT fk_Undergoes_Procedures_Code FOREIGN KEY(Procedures) REFERENCES Procedures(Code),
-  CONSTRAINT fk_Undergoes_Stay_StayID FOREIGN KEY(Stay) REFERENCES Stay(StayID),
-  CONSTRAINT fk_Undergoes_Physician_EmployeeID FOREIGN KEY(Physician) REFERENCES Physician(EmployeeID),
-  CONSTRAINT fk_Undergoes_Nurse_EmployeeID FOREIGN KEY(AssistingNurse) REFERENCES Nurse(EmployeeID)
+  PRIMARY KEY (Patient, Procedures, Stay, DateUndergoes)
+);
+
+
+-- Nurse association records use a composite key including the duty interval.
+CREATE TABLE On_Call (
+  Nurse INTEGER NOT NULL,
+  BlockFloor INTEGER NOT NULL,
+  BlockCode INTEGER NOT NULL,
+  OnCallStart DATETIME NOT NULL,
+  OnCallEnd DATETIME NOT NULL,
+  PRIMARY KEY (Nurse, BlockFloor, BlockCode, OnCallStart, OnCallEnd)
 );

@@ -1,10 +1,8 @@
 package com.Team9.nurse.dto;
 
-import com.Team9.nurse.entity.*;
-import com.Team9.procedure.entity.Undergoes;
+import com.Team9.nurse.entity.Nurse;
 import jakarta.validation.constraints.*;
-import org.springframework.data.domain.Page;
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class NurseDtos {
@@ -25,10 +23,7 @@ public class NurseDtos {
             @NotNull Boolean registered
     ) {}
 
-    // Harshada's workspace fields.
-    public record NurseSummary(String name, String position, boolean registered) {}
-
-    // Display Nurse
+    // Nurse Response
     public record NurseResponse(
             Integer employeeId,
             String name,
@@ -36,7 +31,6 @@ public class NurseDtos {
             boolean registered
     ) {
         public static NurseResponse from(Nurse n) {
-
             return new NurseResponse(
                     n.getEmployeeId(),
                     n.getName(),
@@ -46,41 +40,30 @@ public class NurseDtos {
         }
     }
 
-    // Pagination Response
-    public record PageResponse(
-            List<NurseResponse> content,
-            int page,
-            int size,
-            long totalElements,
-            int totalPages,
-            boolean hasPrevious,
-            boolean hasNext
-    ) {
-        public static PageResponse from(Page<Nurse> result) {
+    // Appointment
+    public record AppointmentResponse(
+            LocalDateTime starto,
+            LocalDateTime endo,
+            String examinationRoom
+    ) {}
 
-            List<NurseResponse> rows = new ArrayList<>();
+    // On Call
+    public record OnCallResponse(
+            Integer blockFloor,
+            Integer blockCode,
+            LocalDateTime onCallStart,
+            LocalDateTime onCallEnd
+    ) {}
 
-            for (Nurse n : result.getContent()) {
-                rows.add(NurseResponse.from(n));
-            }
+    // Undergoes
+    public record UndergoesResponse(
+            LocalDateTime dateUndergoes
+    ) {}
 
-            return new PageResponse(
-                    rows,
-                    result.getNumber() + 1,
-                    result.getSize(),
-                    result.getTotalElements(),
-                    result.getTotalPages(),
-                    result.hasPrevious(),
-                    result.hasNext()
-            );
-        }
-    }
-
-    // View Associated Records
+    // Associated Tables
     public record Associations(
-            NurseResponse nurse,
-            List<NurseAppointment> appointments,
-            List<NurseOnCall> onCallDuties,
-            List<Undergoes> assistedProcedures
+            List<AppointmentResponse> appointments,
+            List<OnCallResponse> onCall,
+            List<UndergoesResponse> undergoes
     ) {}
 }
