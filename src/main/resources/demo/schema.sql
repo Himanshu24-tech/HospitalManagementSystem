@@ -98,3 +98,14 @@ CREATE TABLE On_Call (
   OnCallEnd DATETIME NOT NULL,
   PRIMARY KEY (Nurse, BlockFloor, BlockCode, OnCallStart, OnCallEnd)
 );
+CREATE TABLE Patient (
+                         SSN INTEGER NOT NULL,
+                         Name VARCHAR(30) NOT NULL,
+                         Address VARCHAR(30) NOT NULL,
+                         Phone VARCHAR(30) NOT NULL,
+                         InsuranceID INTEGER NOT NULL,
+                         PCP INTEGER NOT NULL,
+                         Active BOOLEAN NOT NULL DEFAULT TRUE,
+                         CONSTRAINT pk_patient PRIMARY KEY(SSN),
+                         CONSTRAINT fk_patient_physician FOREIGN KEY(PCP) REFERENCES Physician(EmployeeID)
+);

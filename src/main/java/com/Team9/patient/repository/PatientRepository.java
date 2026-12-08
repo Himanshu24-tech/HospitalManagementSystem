@@ -1,32 +1,24 @@
 package com.Team9.patient.repository;
 
-import com.Team9.patient.dto.PatientSummary;
-import java.util.List;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.stereotype.Repository;
+import com.Team9.patient.entity.Patient;
+import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-@Repository
-public class PatientRepository {
-    private static final String LIST_SQL = "SELECT Name, Address FROM Patient ORDER BY SSN";
-    private static final RowMapper<PatientSummary> SUMMARY = (row, index) ->
-            new PatientSummary(row.getString("Name"), row.getString("Address"));
+public interface PatientRepository extends JpaRepository<Patient, Integer> {
 
-    private final JdbcTemplate db;
+    Optional<Patient> findBySsnAndActiveTrue(Integer ssn);
 
-    public PatientRepository(JdbcTemplate db) {
-        this.db = db;
-    }
-
-    public long count() {
-        return db.queryForObject("SELECT COUNT(*) FROM Patient", Long.class);
-    }
-
-    public List<PatientSummary> listAll() {
-        return db.query(LIST_SQL, SUMMARY);
-    }
-
-    public List<PatientSummary> list(int limit, long offset) {
-        return db.query(LIST_SQL + " LIMIT ? OFFSET ?", SUMMARY, limit, offset);
-    }
+    // Active patients only; empty keyword returns everyone. Matches name or SSN.
+    @Query("""
+            select p from Patient p
+            where p.active = true
+              and (:keyword = ''
+                   or lower(p.name) like lower(concat('%', :keyword, '%'))
+                   or cast(p.ssn as string) like concat('%', :keyword, '%'))
+            """)
+    Page<Patient> search(@Param("keyword") String keyword, Pageable pageable);
 }
