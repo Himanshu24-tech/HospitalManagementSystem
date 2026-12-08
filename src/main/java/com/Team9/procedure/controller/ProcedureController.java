@@ -1,6 +1,8 @@
 package com.Team9.procedure.controller;
 
 import com.Team9.procedure.entity.Procedure;
+import com.Team9.procedure.dto.TrainedPhysician;
+import com.Team9.procedure.dto.ProcedureHistory;
 import com.Team9.procedure.service.ProcedureService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -34,6 +36,7 @@ public class ProcedureController {
                 .toList();
     }
 
+    // Purva: page 2 lists procedures and searches by name.
     @GetMapping
     public ResponseEntity<Page<Procedure>> getAllProcedures(
             @RequestParam(defaultValue = "0") int page,
@@ -44,6 +47,18 @@ public class ProcedureController {
     @GetMapping("/{code}")
     public ResponseEntity<Procedure> getProcedureByCode(@PathVariable Integer code) {
         return ResponseEntity.ok(service.getProcedureByCode(code));
+    }
+
+    // Purva: page 3 uses the selected procedure's code to show physician training.
+    @GetMapping("/{code}/physicians")
+    public List<TrainedPhysician> trainedPhysicians(@PathVariable Integer code) {
+        return service.trainedPhysicians(code);
+    }
+
+    // Purva: who underwent this procedure and who provided care.
+    @GetMapping("/{code}/undergoes")
+    public List<ProcedureHistory> procedureHistory(@PathVariable Integer code) {
+        return service.procedureHistory(code);
     }
 
     @PostMapping

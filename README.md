@@ -95,3 +95,49 @@ The backend listens on port 8080 on the network interfaces. The frontend machine
 ## Main code flow
 
 `PhysicianController` receives API requests. `PhysicianService` applies the five-record paging rule, search, and create/update operations. `PhysicianRepository` runs SQL queries with JdbcTemplate. A detail request first finds the Physician row, then loads its related table summaries.
+
+## Purva's Procedure backend
+
+Run the demo and use `http://127.0.0.1:8080/api/procedures` as the base URL in Postman.
+The demo loads seven procedures, 15 training records and six procedure history records from the hospital script.
+
+| Task | Method and path |
+| --- | --- |
+| List five records at a time | `GET /api/procedures?page=0` |
+| Read the next two demo records | `GET /api/procedures?page=1` |
+| Search by part of a name | `GET /api/procedures?keyword=rhino&page=0` |
+| Show one procedure | `GET /api/procedures/1` |
+| Show its physician training history | `GET /api/procedures/1/physicians` |
+| Show patient and care team history | `GET /api/procedures/1/undergoes` |
+| Add a procedure | `POST /api/procedures` |
+| Edit its name and cost | `PUT /api/procedures/8` |
+
+Use `content` for the rows and `totalPages` for pagination. Keep each row's `code` for
+the edit and detail URLs. The detail query matches `Procedures.Code` to
+`Trained_In.Treatment`, then looks up each physician's name using `Physician.EmployeeID`.
+These dates describe past certifications. A procedure with no training records returns
+`[]`. An unknown code returns HTTP 404.
+
+The `Undergoes` query uses the procedure code to return the patient's name, procedure date,
+physician, assisting nurse and room. An unassigned nurse appears as null. The sample
+record for procedure 7 references a stay belonging to a different patient, so the
+API returns null for that room. The Nurse and Procedure modules each map `Undergoes` through their own entity and repository.
+
+In Postman select **Body**, **raw**, **JSON**. Send this body with POST.
+
+```json
+{"code": 8, "name": "ECG", "cost": 450}
+```
+
+Send this body with PUT to update the same record.
+
+```json
+{"code": 8, "name": "Resting ECG", "cost": 500}
+```
+
+Use a unique positive integer code, a nonblank name of at most 30 characters and a
+nonnegative cost. A duplicate code returns HTTP 409. The code in the PUT body must
+match the URL. The demo SQL initializes `Active` and `is_deleted` with defaults of true and false.
+Existing MySQL databases need these status columns before the JPA modules run.
+Schema changes are applied explicitly to the database.
+Import `postman/Procedure-API.postman_collection.json` to run all 17 Procedure checks.

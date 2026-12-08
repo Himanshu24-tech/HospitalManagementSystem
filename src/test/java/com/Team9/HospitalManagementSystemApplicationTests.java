@@ -90,7 +90,9 @@ class HospitalManagementSystemApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Himanshu P."))
                 .andExpect(jsonPath("$.position").value("Senior Physician"));
-        requests.perform(get(API).param("page", "3"))
-                .andExpect(jsonPath("$.physicians[0].employeeId").value(10));
+        requests.perform(get(API).param("page", "2"))
+                .andExpect(jsonPath("$.totalRecords").value(10))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.physicians[4].employeeId").value(10));
     }
 }

@@ -1,8 +1,13 @@
 package com.Team9.procedure.service;
 
 import com.Team9.procedure.entity.Procedure;
+import com.Team9.procedure.dto.TrainedPhysician;
+import com.Team9.procedure.dto.ProcedureHistory;
 import com.Team9.procedure.repository.ProcedureRepository;
+import com.Team9.procedure.repository.TrainedInRepository;
+import com.Team9.procedure.repository.UndergoesRepository;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
@@ -19,9 +24,14 @@ public class ProcedureService {
 
     private final ProcedureRepository repository;
 
-    // Constructor Injection
-    public ProcedureService(ProcedureRepository repository) {
+    private final TrainedInRepository training;
+    private final UndergoesRepository history;
+
+    public ProcedureService(ProcedureRepository repository, TrainedInRepository training,
+                            UndergoesRepository history) {
         this.repository = repository;
+        this.training = training;
+        this.history = history;
     }
 
     public List<Procedure> listAll() {
@@ -57,21 +67,29 @@ public class ProcedureService {
                 ));
     }
 
+    @Transactional(readOnly = true)
+    public List<TrainedPhysician> trainedPhysicians(Integer code) {
+        // Return 404 for an unknown procedure and an empty list for one with no training.
+        getProcedureByCode(code);
+        return training.findTrainedPhysicians(code);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProcedureHistory> procedureHistory(Integer code) {
+        getProcedureByCode(code);
+        return history.findHistory(code);
+    }
+
     // 3. Add new procedure
     @Transactional
     public Procedure addProcedure(Procedure procedure) {
 
-        if (repository.existsById(procedure.getCode())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Procedure code already exists"
-            );
+        try {
+            repository.insert(procedure.getCode(), procedure.getName(), procedure.getCost());
+        } catch (DataIntegrityViolationException conflict) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Procedure code already exists", conflict);
         }
-
-        procedure.setDeleted(false);
-        procedure.setActive(true);
-
-        return repository.save(procedure);
+        return getProcedureByCode(procedure.getCode());
     }
 
     // 4. Update existing procedure

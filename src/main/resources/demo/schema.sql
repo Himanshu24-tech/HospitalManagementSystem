@@ -7,7 +7,8 @@ CREATE TABLE Physician (
 CREATE TABLE Department (
   DepartmentID INTEGER NOT NULL PRIMARY KEY,
   Name VARCHAR(30) NOT NULL,
-  Head INTEGER NOT NULL
+  Head INTEGER NOT NULL,
+  is_deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE TABLE Affiliated_With (
   Physician INTEGER NOT NULL,
@@ -18,7 +19,9 @@ CREATE TABLE Affiliated_With (
 CREATE TABLE Procedures (
   Code INTEGER NOT NULL PRIMARY KEY,
   Name VARCHAR(30) NOT NULL,
-  Cost REAL NOT NULL
+  Cost REAL NOT NULL,
+  Active BOOLEAN NOT NULL DEFAULT TRUE,
+  is_deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE TABLE Trained_In (
   Physician INTEGER NOT NULL,
@@ -40,7 +43,9 @@ CREATE TABLE Nurse (
   Name VARCHAR(30) NOT NULL,
   Position VARCHAR(30) NOT NULL,
   Registered BIT NOT NULL,
-  SSN INTEGER NOT NULL
+  SSN INTEGER NOT NULL,
+  Active BOOLEAN NOT NULL DEFAULT TRUE,
+  is_deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE TABLE Appointment (
   AppointmentID INTEGER NOT NULL PRIMARY KEY,
@@ -81,4 +86,15 @@ CREATE TABLE Undergoes (
   Physician INTEGER NOT NULL,
   AssistingNurse INTEGER,
   PRIMARY KEY (Patient, Procedures, Stay, DateUndergoes)
+);
+
+
+-- Nurse association records use a composite key including the duty interval.
+CREATE TABLE On_Call (
+  Nurse INTEGER NOT NULL,
+  BlockFloor INTEGER NOT NULL,
+  BlockCode INTEGER NOT NULL,
+  OnCallStart DATETIME NOT NULL,
+  OnCallEnd DATETIME NOT NULL,
+  PRIMARY KEY (Nurse, BlockFloor, BlockCode, OnCallStart, OnCallEnd)
 );
