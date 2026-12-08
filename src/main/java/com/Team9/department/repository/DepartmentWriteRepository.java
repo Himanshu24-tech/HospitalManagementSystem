@@ -15,12 +15,12 @@ public interface DepartmentWriteRepository extends Repository<Department, Intege
     @Transactional
     @Modifying
     @Query(value = "INSERT INTO Department (DepartmentID, Name, Head, is_deleted) VALUES (:id, :name, :head, 0)",
-            nativeQuery = true)
+           nativeQuery = true)
     void insert(@Param("id") Integer id, @Param("name") String name, @Param("head") Integer head);
 
     @Transactional
     @Modifying
     @Query(value = "UPDATE Department SET Name = :name, Head = :head WHERE DepartmentID = :id",
-            nativeQuery = true)
+           nativeQuery = true)
     void update(@Param("id") Integer id, @Param("name") String name, @Param("head") Integer head);
 }
