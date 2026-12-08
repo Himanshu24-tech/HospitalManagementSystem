@@ -1,4 +1,4 @@
-package com.Team9.nurse.entity;
+package com.Team9.procedure.entity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
@@ -6,11 +6,12 @@ import java.time.LocalDateTime;
 import java.io.Serializable;
 import java.util.Objects;
 
+// Shared by Purva's procedure history and Harshada's nurse associations.
 @Entity
 @Immutable
 @Table(name = "Undergoes")
-@IdClass(NurseUndergoes.Key.class)
-public class NurseUndergoes {
+@IdClass(Undergoes.Key.class)
+public class Undergoes {
 
     @Id
     @Column(name = "Patient")

@@ -1,11 +1,11 @@
 package com.Team9.nurse.repository;
 
-import com.Team9.nurse.entity.NurseUndergoes;
+import com.Team9.procedure.entity.Undergoes;
 import org.springframework.data.repository.Repository;
 import java.util.List;
 
 public interface NurseUndergoesRepository
-        extends Repository<NurseUndergoes, NurseUndergoes.Key> {
+        extends Repository<Undergoes, Undergoes.Key> {
 
-    List<NurseUndergoes> findByAssistingNurse(Integer id);
+    List<Undergoes> findByAssistingNurse(Integer id);
 }

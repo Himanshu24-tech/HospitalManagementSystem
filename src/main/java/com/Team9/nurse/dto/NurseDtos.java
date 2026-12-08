@@ -1,6 +1,7 @@
 package com.Team9.nurse.dto;
 
 import com.Team9.nurse.entity.*;
+import com.Team9.procedure.entity.Undergoes;
 import jakarta.validation.constraints.*;
 import org.springframework.data.domain.Page;
 import java.util.ArrayList;
@@ -80,6 +81,6 @@ public class NurseDtos {
             NurseResponse nurse,
             List<NurseAppointment> appointments,
             List<NurseOnCall> onCallDuties,
-            List<NurseUndergoes> assistedProcedures
+            List<Undergoes> assistedProcedures
     ) {}
 }

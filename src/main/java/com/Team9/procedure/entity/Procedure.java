@@ -2,6 +2,7 @@ package com.Team9.procedure.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "Procedures")
@@ -23,9 +24,12 @@ public class Procedure {
     @Column(name = "Cost", nullable = false)
     private Float cost;
 
+    // Purva: when Hibernate adds status columns, existing procedures start visible and active.
+    @ColumnDefault("false")
     @Column(name = "is_deleted", nullable = false)
     private Boolean deleted = false;
 
+    @ColumnDefault("true")
     @Column(name = "Active", nullable = false)
     private Boolean active = true;
 
