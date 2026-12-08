@@ -20,7 +20,7 @@ public class PatientController {
         this.patients = patients;
     }
 
-    // GET /api/patients?keyword=&page=1&size=5
+    // GET /api/patients?keyword=&page=1&size=5   (search + pagination)
     @GetMapping
     public PatientPage list(@RequestParam(defaultValue = "") String keyword,
                             @RequestParam(defaultValue = "1") int page,
@@ -33,6 +33,7 @@ public class PatientController {
         return patients.get(ssn);
     }
 
+    // Add
     @PostMapping
     public ResponseEntity<PatientResponse> create(@Valid @RequestBody CreateRequest data) {
         PatientResponse created = patients.create(data);
@@ -41,18 +42,21 @@ public class PatientController {
         return ResponseEntity.created(location).body(created);
     }
 
+    // Update
     @PutMapping("/{ssn}")
     public PatientResponse update(@PathVariable Integer ssn,
                                   @Valid @RequestBody UpdateRequest data) {
         return patients.update(ssn, data);
     }
 
+    // Delete (soft)
     @DeleteMapping("/{ssn}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Integer ssn) {
         patients.softDelete(ssn);
     }
 
+    // Associations view
     @GetMapping("/{ssn}/associations")
     public Associations associations(@PathVariable Integer ssn) {
         return patients.associations(ssn);
