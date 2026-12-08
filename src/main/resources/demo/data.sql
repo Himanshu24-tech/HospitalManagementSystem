@@ -7,3 +7,7 @@ INSERT INTO Physician VALUES(6,'Todd Quinlan','Surgical Attending Physician',666
 INSERT INTO Physician VALUES(7,'John Wen','Surgical Attending Physician',777777777);
 INSERT INTO Physician VALUES(8,'Keith Dudemeister','MD Resident',888888888);
 INSERT INTO Physician VALUES(9,'Molly Clock','Attending Psychiatrist',999999999);
+INSERT INTO Patient(SSN, Name, Address, Phone, InsuranceID, PCP) VALUES(100000001,'John Smith','42 Foobar Lane','555-0256',68476213,1);
+INSERT INTO Patient(SSN, Name, Address, Phone, InsuranceID, PCP) VALUES(100000002,'Grace Ritchie','37 Snafu Drive','555-0512',36546321,2);
+INSERT INTO Patient(SSN, Name, Address, Phone, InsuranceID, PCP) VALUES(100000003,'Random J. Patient','101 Omgbbq Street','555-1204',65465421,2);
+INSERT INTO Patient(SSN, Name, Address, Phone, InsuranceID, PCP) VALUES(100000004,'Dennis Doe','1100 Foobaz Avenue','555-2048',68421879,3);
