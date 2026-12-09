@@ -2,6 +2,9 @@ package com.Team9.patient.exception;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +16,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.server.ResponseStatusException;
 
 /** Returns readable JSON errors for the patient endpoints only. */
+@Slf4j
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(basePackages = "com.Team9.patient")
 public class PatientExceptionHandler {
 
@@ -39,10 +44,12 @@ public class PatientExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> integrity(DataIntegrityViolationException ex) {
+        log.error("Patient data integrity error", ex);
         return build(HttpStatus.CONFLICT, "The request conflicts with existing data", Map.of());
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message, Map<String, String> fields) {
+        log.warn("Patient request rejected: {} - {} {}", status.value(), message, fields);
         return ResponseEntity.status(status)
                 .body(new ApiError(status.value(), status.getReasonPhrase(), message, fields));
     }
