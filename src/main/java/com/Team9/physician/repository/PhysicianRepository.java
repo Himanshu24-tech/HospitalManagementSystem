@@ -7,7 +7,7 @@ import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-@Repository
+@Repository("physicianModuleRepository")
 public class PhysicianRepository {
     private static final String SUMMARY_COLUMNS = """
             SELECT EmployeeID AS employee_id, Name AS physician_name, Position AS physician_position
@@ -148,14 +148,12 @@ public class PhysicianRepository {
                         row.getInt("stay_id"), row.getTimestamp("date_undergoes").toLocalDateTime(),
                         row.getString("assisting_nurse_name")), employeeId);
     }
-
-    public int insert(int employeeId, String name, String position, int ssn) {
-        return db.update("""
-                INSERT INTO Physician (EmployeeID, Name, Position, SSN)
-                VALUES (?, ?, ?, ?)
-                """, employeeId, name, position, ssn);
-    }
-
+public int insert(int employeeId, String name, String position, int ssn) {
+    return db.update("""
+            INSERT INTO Physician (EmployeeID, Name, Position, SSN, is_deleted)
+            VALUES (?, ?, ?, ?, 0)
+            """, employeeId, name, position, ssn);
+}
     public int update(int employeeId, String name, String position, int ssn) {
         return db.update("""
                 UPDATE Physician
